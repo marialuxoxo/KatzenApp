@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shakshuka &amp; Knuckles</title>
+<meta name="description" content="Gewicht, Futter, Gesundheit und Erinnerungen für Shakshuka und Knuckles.">
+<meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17171b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Katzen">
+<style>
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/nunito-400.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/nunito-600.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/nunito-800.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url('fonts/nunito-900.woff2') format('woff2')}
+
+/* VOICE: warm, private, a little playful — a household notebook for two kittens
+   IDEA: the vet's record card on the fridge, one coloured tab per cat
+   PICTURE: two drawn sitting cats as the head of each cat's card, with today's numbers
+   COLOUR and TYPE: rose pink (Shakshuka) + blue-grey (Knuckles) on warm white; Nunito, rounded
+   LAYOUT: cat cards on top, tabs, then one calm column of entries; phone first */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f2,#17171b);--card:light-dark(#ffffff,#222228);--ink:light-dark(#1f1d24,#f1eee9);
+--mut:light-dark(#6d6873,#a9a4ad);--line:light-dark(#ebe4dc,#34333b);
+--s:light-dark(#d23f86,#f58cbe);--sbg:light-dark(#fce4ef,#3d1f2e);
+--k:light-dark(#40618f,#8fb0dd);--kbg:light-dark(#e2eaf5,#1f2a3a);
+--warn:light-dark(#9a3412,#fdba74);--wbg:light-dark(#fff1e0,#3a2a17);--ok:light-dark(#2f7a4f,#86d3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:6px 0 2px;font-weight:900;text-wrap:balance}
+h2{font-size:22px;margin:26px 0 10px;font-weight:900}h3{font-size:17px;margin:18px 0 6px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cat{background:var(--card);border-radius:22px;padding:14px;border:1px solid var(--line);position:relative;overflow:hidden}
+.cat svg{width:76px;height:76px;float:right;margin:-4px -4px 0 6px}
+.cat .nm{font-weight:900;font-size:20px;line-height:1.1}.cat .age{color:var(--mut);font-size:13px}
+.cat dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;clear:both}
+.cat dt{color:var(--mut)}.cat dd{margin:0;font-weight:800;text-align:right;white-space:nowrap}
+.s{--c:var(--s);--cb:var(--sbg)}.k{--c:var(--k);--cb:var(--kbg)}
+.cat{border-top:6px solid var(--c)}
+.alert{background:var(--wbg);color:var(--warn);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;margin-top:8px}
+nav{display:flex;gap:6px;margin:18px 0 6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;overflow-x:auto}
+nav a{flex:none;padding:10px 11px;font-size:15px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:800;border:1px solid var(--line);min-height:44px}
+nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:none}.panel.on{display:block}
+form.add{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:9px 14px;border-radius:999px;border:1px solid var(--line);font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px}
+.seg input:checked+label{background:var(--cb,var(--ink));color:var(--c,var(--bg));border-color:var(--c,var(--ink))}
+.seg input:focus-visible+label{outline:3px solid var(--k);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 140px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:700}
+input[type=number],input[type=text],input[type=datetime-local],input[type=date],select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--mut);padding:6px 10px;min-height:36px;font-weight:700}
+:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+.hid{display:none!important}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{display:grid;grid-template-columns:52px 10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tm{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.dot.b{background:linear-gradient(90deg,var(--s) 50%,var(--k) 50%)}
+.what{font-weight:700}.what small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.day{color:var(--mut);font-weight:800;font-size:13px;margin:16px 0 0}
+.empty{color:var(--mut);padding:18px 0}
+.fig{position:relative;min-height:280px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;font-size:14px;font-weight:700;margin:8px 2px}
+.legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+.grid14{display:grid;grid-template-columns:90px repeat(14,minmax(0,1fr));gap:3px;align-items:center;font-size:12px}
+.grid14 .c{aspect-ratio:1;border-radius:5px;background:var(--line)}
+.c.n{background:var(--ok)}.c.w{background:#e0a030}.c.d{background:#c2410c}.c.x{background:#7f1d1d}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.know details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px;margin-bottom:10px}
+.know summary{font-weight:800;padding:12px 0;cursor:pointer;min-height:44px}
+.know p,.know li{max-width:68ch}.know ul{padding-left:20px}
+.note{font-size:13px;color:var(--mut)}
+.status{font-size:13px;color:var(--mut);margin:4px 0 0}
+.goal{clear:both;margin-top:10px;font-size:13px}.goal b{font-size:14px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+.bar u{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink);opacity:.5}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:12px}
+.due{border-radius:18px;padding:12px 14px;margin-bottom:12px;background:var(--wbg);color:var(--warn)}
+.due b{display:block}
+.rem{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rem .acts{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.rem .acts button,.rem .acts a{font-size:14px;padding:8px 12px;min-height:40px;border-radius:12px}
+.rem .acts a{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);font-weight:800}
+.rem .acts .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.late{color:var(--warn);font-weight:800}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.chk input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Shakshuka &amp; Knuckles</h1>
+<p class="sub" id="today"></p>
+
+<div class="cats" id="cats"></div>
+
+<nav aria-label="Bereiche">
+<a href="#heute">Heute</a><a href="#gewicht">Gewicht</a><a href="#gesundheit">Gesundheit</a><a href="#termine">Termine</a><a href="#wissen">Wissen</a>
+</nav>
+<p class="status" id="status"></p>
+
+<section class="panel" id="p-heute">
+<div id="due"></div>
+<form class="add" id="add">
+ <div class="seg" role="radiogroup" aria-label="Katze">
+  <input type="radio" name="cat" id="c-s" value="s" checked><label for="c-s" class="s">Shakshuka</label>
+  <input type="radio" name="cat" id="c-k" value="k"><label for="c-k" class="k">Knuckles</label>
+  <input type="radio" name="cat" id="c-b" value="b"><label for="c-b">Beide</label>
+ </div>
+ <div class="seg" role="radiogroup" aria-label="Art">
+  <input type="radio" name="t" id="t-food" value="food" checked><label for="t-food">Futter</label>
+  <input type="radio" name="t" id="t-litter" value="litter"><label for="t-litter">Katzenklo</label>
+  <input type="radio" name="t" id="t-sym" value="sym"><label for="t-sym">Symptom</label>
+  <input type="radio" name="t" id="t-weight" value="weight"><label for="t-weight">Gewicht</label>
+  <input type="radio" name="t" id="t-vet" value="vet"><label for="t-vet">Tierarzt &amp; Co.</label>
+ </div>
+ <div class="row">
+  <label class="f" id="w-kind">Was<select id="kind"></select></label>
+  <label class="f" id="w-val"><span id="val-l">Menge (g)</span><input type="text" id="val" inputmode="decimal" autocomplete="off"></label>
+ </div>
+ <div class="row">
+  <label class="f">Notiz (optional)<input type="text" id="note" maxlength="300" placeholder="z. B. Sorte, Auffälligkeiten"></label>
+  <label class="f">Zeitpunkt<input type="datetime-local" id="when"></label>
+ </div>
+ <button type="submit" id="save">Eintragen</button>
+ <p class="note hid" id="bothnote">„Beide“ legt für jede Katze einen eigenen Eintrag an, die Menge gilt jeweils pro Katze.</p>
+</form>
+<div id="feed"></div>
+</section>
+
+<section class="panel" id="p-gewicht">
+<h2>Gewichtsverlauf</h2>
+<div class="legend"><span class="s">Shakshuka</span><span class="k">Knuckles</span></div>
+<div class="fig"><svg id="chart" role="img" aria-label="Gewichtsverlauf beider Katzen"></svg></div>
+<p class="note">Gestrichelt: grober Bereich für junge Hauskatzen in diesem Alter. Am besten einmal pro Woche zur gleichen Zeit wiegen (z. B. sonntags vor dem Frühstück): selbst auf die Waage, dann mit Katze auf dem Arm, Differenz eintragen.</p>
+<h2>Futterbedarf</h2>
+<div class="box">
+ <p class="note" style="margin:0">Die Empfehlung auf den Karten oben rechnet mit dem zuletzt eingetragenen Gewicht, dem Alter und dem Kaloriengehalt deines Futters (steht auf der Packung, meist „Umsetzbare Energie“ oder „kcal/100 g“).</p>
+ <div class="row">
+  <label class="f">Nassfutter kcal pro 100 g<input type="text" inputmode="decimal" id="kw"></label>
+  <label class="f">Trockenfutter kcal pro 100 g<input type="text" inputmode="decimal" id="kd"></label>
+ </div>
+ <label class="chk"><input type="checkbox" id="ns"> Shakshuka ist kastriert</label>
+ <label class="chk"><input type="checkbox" id="nk"> Knuckles ist kastriert</label>
+ <button type="button" id="ssave">Speichern</button>
+ <div id="need"></div>
+</div>
+<div id="wlist"></div>
+</section>
+
+<section class="panel" id="p-gesundheit">
+<h2>Katzenklo, letzte 14 Tage</h2>
+<div class="grid14" id="g14"></div>
+<div class="key"><span><i style="background:var(--ok)"></i>normal</span><span><i style="background:#e0a030"></i>weich</span><span><i style="background:#c2410c"></i>Durchfall</span><span><i style="background:#7f1d1d"></i>Blut/Schleim</span><span><i style="background:var(--line)"></i>nichts eingetragen</span></div>
+<h2>Symptome &amp; Tierarzt</h2>
+<div id="hlist"></div>
+</section>
+
+<section class="panel" id="p-termine">
+<h2>Termine &amp; Erinnerungen</h2>
+<form class="box" id="radd">
+ <div class="seg" role="radiogroup" aria-label="Katze">
+  <input type="radio" name="rcat" id="r-s" value="s" checked><label for="r-s" class="s">Shakshuka</label>
+  <input type="radio" name="rcat" id="r-k" value="k"><label for="r-k" class="k">Knuckles</label>
+  <input type="radio" name="rcat" id="r-b" value="b"><label for="r-b">Beide</label>
+ </div>
+ <div class="row">
+  <label class="f">Was<input type="text" id="rtitle" maxlength="120" list="rsug" placeholder="z. B. Tablette geben"></label>
+  <datalist id="rsug"><option>Tablette geben</option><option>Entwurmung</option><option>Floh-/Zeckenmittel</option><option>Impfung auffrischen</option><option>Tierarzttermin</option><option>Kotprobe abgeben</option><option>Krallen schneiden</option></datalist>
+  <label class="f">Erstes Mal<input type="datetime-local" id="rwhen"></label>
+ </div>
+ <div class="row">
+  <label class="f">Wiederholen<select id="rrep">
+   <option value="0">Einmalig</option><option value="0.5">Alle 12 Stunden</option><option value="1">Täglich</option><option value="2">Alle 2 Tage</option><option value="7">Wöchentlich</option><option value="14">Alle 2 Wochen</option><option value="30">Monatlich</option><option value="90">Alle 3 Monate</option><option value="365">Jährlich</option></select></label>
+  <label class="f" id="w-runtil">Bis einschließlich (optional)<input type="date" id="runtil"></label>
+ </div>
+ <label class="f">Notiz (optional)<input type="text" id="rnote" maxlength="300" placeholder="z. B. ½ Tablette ins Futter, Dosis …"></label>
+ <button type="submit" id="rsave">Erinnerung anlegen</button>
+</form>
+<p class="note">Fällige Erinnerungen erscheinen oben im Tab „Heute“. Für eine Benachrichtigung aufs Handy tippe bei der Erinnerung auf <b>„In Kalender“</b>: Der Termin landet mit allen Wiederholungen und einem Wecker in deinem Handy-Kalender (iPhone oder Android), und der meldet sich dann pünktlich. Nutzt du Google Kalender, geht auch „Google Kalender“.</p>
+<div id="rlist"></div>
+</section>
+
+<section class="panel know" id="p-wissen">
+<h2>Wissen für die beiden</h2>
+<p class="note">Zusammengestellt als allgemeine Orientierung für junge Katzen, ersetzt keine tierärztliche Beratung.</p>
+<details open><summary>Durchfall bei Kitten: wann sofort zum Tierarzt?</summary>
+<p>Junge Katzen trocknen viel schneller aus als erwachsene. Direkt (bzw. am Wochenende in die Notdienst-Praxis), wenn eins davon zutrifft:</p>
+<ul><li>Blut oder viel Schleim im Kot, oder schwarzer, teeriger Kot</li><li>zusätzlich Erbrechen, Fieber, Teilnahmslosigkeit</li><li>frisst oder trinkt nicht mehr</li><li>Durchfall länger als 24–48 Stunden, oder er kommt immer wieder</li><li>Hautfalte im Nacken bleibt stehen, Zahnfleisch ist klebrig (Austrocknung)</li></ul>
+<p><b>Kotprobe sammeln:</b> Viele Parasiten (Giardien, Kokzidien, Tritrichomonas) scheiden nicht täglich aus. Darum über 3 Tage je eine kleine Portion in ein Röhrchen (Sammelkotprobe) und in die Praxis bringen. Bei Katzen aus dem Mittelmeerraum und bei mehreren Katzen in einem Haushalt lohnt sich das besonders.</p>
+<p><b>Leichte Fälle:</b> Kitten nicht hungern lassen, lieber kleine, häufige Portionen. Schonkost: gekochtes Hühnchen ohne Haut und Gewürze, evtl. mit etwas gekochtem Reis oder Möhre; Spezial-Darmfutter vom Tierarzt. Futterwechsel immer langsam über 7–10 Tage. Wasser in mehreren Schälchen anbieten, Nassfutter mit etwas Wasser strecken.</p>
+<p><b>Für den Tierarzt notieren</b> (dafür ist der Tab „Gesundheit“): seit wann, wie oft am Tag, Konsistenz, Farbe, frisst/trinkt normal?, Futterwechsel oder neue Leckerlis?</p>
+</details>
+<details><summary>Wie viel sollen die beiden fressen?</summary>
+<p>Mit 7–8 Monaten wachsen beide noch, brauchen also mehr Energie pro Kilo als erwachsene Katzen. Die App rechnet dir auf den Karten oben eine Spanne aus dem aktuellen Gewicht aus (Tab „Gewicht“ → Futterbedarf, dort den Kaloriengehalt deines Futters eintragen). Verteilt auf 3–4 Mahlzeiten; Trockenfutter hat etwa viermal so viele Kalorien wie Nassfutter. Die Angaben auf der Packung sind der Startpunkt, der Gewichtsverlauf hier zeigt, ob es passt: Kitten sollen stetig zunehmen, Rippen sollen fühlbar, aber nicht sichtbar sein.</p>
+<p>Kittenfutter bis etwa 12 Monate, bei großen, spät reifenden Katzen auch länger. Danach langsam auf Adult-Futter umstellen. Nach der Kastration sinkt der Energiebedarf deutlich (oft um ca. ein Viertel), dann die Menge im Blick behalten.</p>
+<p>Wichtig für Nassfutter: Hauptsache „Alleinfuttermittel“ (nicht „Ergänzungsfuttermittel“) mit hohem Fleischanteil und ohne Zucker. Frisches Wasser abseits vom Futter, viele Katzen trinken lieber aus einem Brunnen.</p>
+</details>
+<details><summary>Shakshuka: Nebelung-Typ aus Zypern</summary>
+<p>Nebelungen sind halblanghaarige, blaugraue Katzen mit silbrigen Haarspitzen, meist schlank, sanft, eher zurückhaltend bei Fremden und sehr anhänglich bei ihren Menschen. Sie reifen langsam und sind oft erst mit ca. 2 Jahren ganz ausgewachsen. Typisch sind ca. 3–4 kg bei Katzen.</p>
+<p>Als Straßenkatze aus Zypern ist sie genetisch wahrscheinlich eine robuste Hauskatze mit Nebelung-Look. Sinnvoll für Katzen aus dem Mittelmeerraum: einmal auf Giardien und Würmer testen lassen und mit der Praxis über Tests auf FeLV/FIV und ggf. Reisekrankheiten (z. B. Leishmaniose) sprechen, falls das bei der Einreise nicht gemacht wurde.</p>
+<p>Halblanges Fell: ein- bis zweimal pro Woche bürsten, im Fellwechsel öfter, sonst gibt es Knötchen und Haarballen.</p>
+</details>
+<details><summary>Knuckles: Kartäuser-Typ</summary>
+<p>Kartäuser sind kräftige, kompakte Katzen mit dichtem, wolligem blaugrauem Fell und oft kupfer- bis orangefarbenen Augen. Sie sind ruhig, gemütlich, verspielt, miauen eher wenig und neigen später zu Übergewicht, daher den Gewichtsverlauf nach der Kastration im Auge behalten. Kater dieses Typs werden oft 4,5–6 kg schwer und sind erst mit 2–3 Jahren ganz ausgewachsen.</p>
+<p>Dichtes Kurzhaarfell: einmal pro Woche mit einem Gummistriegel oder Kamm durchgehen, im Fellwechsel häufiger.</p>
+</details>
+<details><summary>Impfen, Entwurmen, Kastration</summary>
+<ul><li><b>Grundimmunisierung:</b> Katzenschnupfen und Katzenseuche, bei Freigang auch Tollwut (und ggf. FeLV). Nach der Grundimmunisierung gibt es eine Auffrischung mit ca. 15 Monaten, danach nach Absprache.</li><li><b>Entwurmen:</b> Wohnungskatzen nach Bedarf bzw. ein- bis viermal im Jahr oder per Kotprobe; Freigänger und Jäger häufiger.</li><li><b>Kastration:</b> meist ab ca. 5–6 Monaten, also jetzt aktuell für beide. Kater markieren sonst, Kätzinnen werden rollig. Danach Futter anpassen.</li><li><b>Flohmittel:</b> nur Präparate für Katzen. Hunde-Spot-ons mit Permethrin sind für Katzen giftig.</li></ul>
+<p class="note">Trag solche Termine in der App unter „Tierarzt &amp; Co.“ ein, dann siehst du im Tab „Gesundheit“, wann zuletzt geimpft oder entwurmt wurde.</p>
+</details>
+<details><summary>Giftig für Katzen</summary>
+<ul><li>Lilien (alle Teile, auch Pollen und Blumenwasser): schon kleine Mengen schädigen die Nieren</li><li>Zwiebeln, Knoblauch, Schnittlauch, auch in Soßen und Babybrei, also auch kein Shakshuka für Shakshuka</li><li>Schokolade, Kaffee, Alkohol, Trauben und Rosinen, Xylit</li><li>Paracetamol, Ibuprofen und andere Schmerzmittel für Menschen</li><li>Ätherische Öle (Teebaum, Duftlampen), Weihnachtsstern, Dieffenbachie, Efeu</li><li>Lametta, Geschenkband, Fäden: werden gern gefressen und gefährden den Darm (Weihnachtszeit)</li></ul>
+<p>Im Notfall: Tierarzt oder Tierklinik anrufen, Verpackung bzw. Pflanze mitnehmen. Nicht selbst Erbrechen auslösen.</p>
+</details>
+<details><summary>Zwei Kitten zusammen: Beschäftigung</summary>
+<p>Zwei junge Katzen sind ideal, weil sie miteinander spielen und raufen. Trotzdem täglich 2–3 kurze Spielrunden mit der Federangel: jagen lassen, am Ende fangen lassen, danach füttern („jagen, fangen, fressen, putzen, schlafen“). Kratzbaum bis zur Decke, mehrere Liegeplätze in der Höhe, und als Faustregel eine Katzentoilette mehr als Katzen, also drei.</p>
+</details>
+</section>
+<details class="box" id="backup" style="margin-top:28px;display:block">
+<summary style="font-weight:800;cursor:pointer;min-height:44px;padding-top:10px">Daten sichern &amp; übertragen</summary>
+<p class="note">Alle Einträge sind nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung (z. B. in iCloud Drive oder Google Drive speichern), dann geht nichts verloren und du kannst die Daten auf ein anderes Gerät übertragen.</p>
+<div class="row"><button type="button" id="bexp">Sicherung speichern</button><button type="button" class="sec" id="bimpb" style="background:transparent;color:var(--ink);border:1px solid var(--line)">Sicherung laden</button></div>
+<input type="file" id="bimp" accept=".json,application/json" class="hid">
+<p class="note" id="binfo"></p>
+</details>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="catS" viewBox="0 0 80 80"><ellipse cx="40" cy="74" rx="22" ry="4" fill="currentColor" opacity=".15"/><path d="M58 70c10-2 14-10 10-18" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 72c-4-20 2-34 18-34s22 14 18 34z" fill="currentColor"/><path d="M24 30 22 8l13 12h10l13-12-2 22c2 14-6 20-16 20s-18-6-16-20z" fill="currentColor"/><path d="M27 18l2 7 4-3z M53 18l-2 7-4-3z" fill="#fff" opacity=".35"/><ellipse cx="33" cy="31" rx="3" ry="3.6" fill="#f6c453"/><ellipse cx="47" cy="31" rx="3" ry="3.6" fill="#f6c453"/><ellipse cx="33" cy="31" rx="1.2" ry="3" fill="#222"/><ellipse cx="47" cy="31" rx="1.2" ry="3" fill="#222"/><path d="M38 37h4l-2 2.4z" fill="#f2a0a0"/><path d="M28 52c6 4 18 4 24 0" stroke="#fff" stroke-width="2" opacity=".3" fill="none"/></symbol>
+</svg>
+
+<script>
+{
+const CATS={s:{name:'Shakshuka',born:'2026-04-01',approx:true,sex:'w',fur:'#8796a8',ref:[[4,1.6,2.6],[6,2.2,3.2],[9,2.6,3.8],[12,3,4.3]]},
+            k:{name:'Knuckles',born:'2026-05-01',approx:false,sex:'m',fur:'#6f8199',ref:[[4,1.8,2.9],[6,2.6,3.8],[9,3.2,4.6],[12,3.6,5.4]]}};
+const KINDS={food:['Nassfutter','Trockenfutter','Snack','Sonstiges'],
+ litter:['Kot normal','Kot weich','Durchfall','Blut/Schleim im Kot','Urin','Kein Kot seit langem'],
+ sym:['Erbrechen','Appetitlos','Müde/lethargisch','Niesen/Augen','Juckreiz/Kratzen','Haarballen','Sonstiges'],
+ weight:['Gewicht'],
+ vet:['Tierarztbesuch','Impfung','Entwurmung','Floh-/Zeckenmittel','Kastration','Medikament','Kotprobe']};
+const UNITS={food:'Menge (g)',weight:'Gewicht (kg)'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=d=>{d=new Date(d);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const localInput=d=>dayKey(d)+'T'+hm(d);
+const fmtDay=k=>{const t=dayKey(Date.now()),y=dayKey(Date.now()-864e5);if(k===t)return'Heute';if(k===y)return'Gestern';const[a,b,c]=k.split('-');return new Date(a,b-1,c).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+const kg=v=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg';
+const ageM=c=>{const b=new Date(CATS[c].born);return (Date.now()-b)/(30.44*864e5)};
+const ageTxt=c=>{const m=Math.floor(ageM(c)),w=Math.floor((ageM(c)-m)*4.35);return (CATS[c].approx?'ca. ':'')+m+' Monate'+(w?' '+w+' Wo.':'')};
+let entries=[],db=null,local=false;
+
+$('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function lastOf(c,t){return entries.find(e=>e.cat===c&&e.t===t)}
+function todays(c,t){const k=dayKey(Date.now());return entries.filter(e=>e.cat===c&&e.t===t&&dayKey(e.ts)===k)}
+function renderCats(){
+ $('cats').innerHTML=['s','k'].map(c=>{
+  const C=CATS[c],w=lastOf(c,'weight'),food=todays(c,'food'),g=food.reduce((a,e)=>a+(+e.v||0),0),lf=food[0]||lastOf(c,'food');
+  const bad=entries.filter(e=>e.cat===c&&e.t==='litter'&&/Durchfall|Blut/.test(e.k)&&Date.now()-e.ts<864e5).length;
+  const sym=todays(c,'sym').length;
+  let alert='';
+  if(bad)alert=`<div class="alert">${bad}× Durchfall in 24 h${bad>=3?' – Tierarzt anrufen':''}</div>`;
+  else if(sym)alert=`<div class="alert">${sym} Symptom${sym>1?'e':''} heute</div>`;
+  return `<article class="cat ${c}"><svg style="color:${C.fur}"><use href="#catS"/></svg>
+  <div class="nm">${C.name}</div><div class="age">${ageTxt(c)} · ${C.sex==='w'?'Katze':'Kater'}</div>
+  <dl><dt>Gewicht</dt><dd>${w?kg(w.v):'–'}</dd><dt>Futter heute</dt><dd>${g?g+' g':'–'}</dd>
+  <dt>Gefüttert</dt><dd>${lf?(dayKey(lf.ts)===dayKey(Date.now())?hm(lf.ts):fmtDay(dayKey(lf.ts)).slice(0,10)):'–'}</dd></dl>${goalHtml(c,w,food)}${alert}</article>`}).join('');
+}
+function line(e){
+ const C=CATS[e.cat];let main=esc(e.k),sub=[];
+ if(e.t==='food'&&e.v)main+=' · '+esc(e.v)+' g';
+ if(e.t==='weight')main='Gewicht '+kg(e.v);
+ if(e.note)sub.push(esc(e.note));
+ return `<li class="${e.cat}"><span class="tm">${hm(e.ts)}</span><span class="dot"></span>
+ <span class="what">${main}<small>${C.name}${sub.length?' · '+sub.join(' · '):''}</small></span>
+ <button class="ghost" data-del="${esc(e.id)}" aria-label="Eintrag löschen">✕</button></li>`;
+}
+function grouped(list,empty){
+ if(!list.length)return `<p class="empty">${empty}</p>`;
+ const g={};list.forEach(e=>(g[dayKey(e.ts)]??=[]).push(e));
+ return Object.keys(g).map(k=>`<p class="day">${fmtDay(k)}</p><ul class="log">${g[k].map(line).join('')}</ul>`).join('');
+}
+function renderFeed(){
+ const cut=Date.now()-7*864e5;
+ $('feed').innerHTML='<h2>Letzte 7 Tage</h2>'+grouped(entries.filter(e=>e.ts>=cut),'Noch nichts eingetragen. Leg oben los, z. B. mit dem Frühstück.');
+}
+function renderHealth(){
+ const days=[...Array(14)].map((_,i)=>dayKey(Date.now()-(13-i)*864e5));
+ const rank={'Kot normal':1,'Kot weich':2,'Durchfall':3,'Blut/Schleim im Kot':4};const cls=['','n','w','d','x'];
+ let h='<span></span>'+days.map(d=>`<span style="text-align:center">${+d.slice(8)}</span>`).join('');
+ for(const c of['s','k']){
+  h+=`<b class="${c}" style="color:var(--c)">${CATS[c].name}</b>`;
+  h+=days.map(d=>{const r=Math.max(0,...entries.filter(e=>e.cat===c&&e.t==='litter'&&dayKey(e.ts)===d).map(e=>rank[e.k]||0));
+   const n=entries.filter(e=>e.cat===c&&e.t==='litter'&&rank[e.k]>=3&&dayKey(e.ts)===d).length;
+   return `<span class="c ${cls[r]}" title="${d}${n?': '+n+'× Durchfall':''}"></span>`}).join('');
+ }
+ $('g14').innerHTML=h;
+ const last=(c,k)=>{const e=entries.find(x=>x.cat===c&&x.t==='vet'&&x.k===k);return e?fmtDay(dayKey(e.ts)):'noch nicht eingetragen'};
+ let s='<p class="note">'+['s','k'].map(c=>`<b>${CATS[c].name}</b>: zuletzt entwurmt ${last(c,'Entwurmung')}, geimpft ${last(c,'Impfung')}`).join('<br>')+'</p>';
+ $('hlist').innerHTML=s+grouped(entries.filter(e=>e.t==='sym'||e.t==='vet'||(e.t==='litter'&&e.k!=='Kot normal'&&e.k!=='Urin')),'Keine Symptome eingetragen. Schön!');
+}
+const chart=$('chart');
+function drawChart(){
+ const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;
+ const P={l:44,r:14,t:16,b:30};
+ const now=ageM('s')+0.5,x0=3,x1=Math.max(9,Math.ceil(now));
+ let pts={s:[],k:[]};
+ entries.filter(e=>e.t==='weight').forEach(e=>{const b=new Date(CATS[e.cat].born);pts[e.cat].push([(e.ts-b)/(30.44*864e5),+e.v])});
+ const all=[...pts.s,...pts.k].map(p=>p[1]);
+ const yMax=Math.ceil(Math.max(5,...all)+0.3),yMin=Math.max(0,Math.floor(Math.min(1.5,...all)-0.3));
+ const X=m=>P.l+(m-x0)/(x1-x0)*(W-P.l-P.r),Y=v=>H-P.b-(v-yMin)/(yMax-yMin)*(H-P.t-P.b);
+ let s='';
+ for(let v=yMin;v<=yMax;v++)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v} kg</text>`;
+ const step=W<520?2:1;
+ for(let m=x0;m<=x1;m+=step)s+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${m}${m===x0?' Mon.':''}</text>`;
+ for(const c of['s','k']){
+  const col=`var(--${c})`,r=CATS[c].ref;
+  s+=`<polyline fill="none" stroke="${col}" stroke-dasharray="3 5" opacity=".55" points="${r.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/><polyline fill="none" stroke="${col}" stroke-dasharray="3 5" opacity=".55" points="${r.map(p=>X(p[0])+','+Y(p[2])).join(' ')}"/>`;
+  const p=pts[c].filter(q=>q[0]>=x0-0.5).sort((a,b)=>a[0]-b[0]);
+  if(p.length>1)s+=`<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/>`;
+  s+=p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"/>`).join('');
+ }
+ if(!all.length)s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" fill="var(--mut)">Noch kein Gewicht eingetragen</text>`;
+ chart.innerHTML=s;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(chart);
+function renderWeights(){
+ $('wlist').innerHTML='<h3>Alle Messungen</h3>'+grouped(entries.filter(e=>e.t==='weight'),'Noch keine Messung.');
+ drawChart();
+}
+function render(){renderCats();renderFeed();renderWeights();renderHealth();renderNeed()}
+
+/* food need */
+let S={kw:90,kd:380,n:{s:false,k:false}};
+function need(c,w){
+ if(!w)return null;const m=ageM(c),rer=70*Math.pow(+w.v,0.75),n=S.n[c];
+ let f=m<4?[2.5,3]:m<6?[2,2.5]:m<12?[1.6,2]:[1.2,1.4];
+ if(n)f=m<12?[1.4,1.7]:[1,1.2];
+ return[Math.round(rer*f[0]/10)*10,Math.round(rer*f[1]/10)*10];
+}
+function kcalOf(list){return list.reduce((a,e)=>a+(+e.v||0)*(e.k==='Trockenfutter'?S.kd:e.k==='Nassfutter'?S.kw:0)/100,0)}
+const gW=k=>Math.round(k/S.kw*100/5)*5;
+function goalHtml(c,w,food){
+ const r=need(c,w);if(!r)return'<div class="goal">Futterempfehlung: erst Gewicht eintragen</div>';
+ const got=Math.round(kcalOf(food)),pct=Math.min(100,got/r[1]*100);
+ return `<div class="goal">Ziel <b>${r[0]}–${r[1]} kcal</b><br>≈ ${gW(r[0])}–${gW(r[1])} g Nassfutter<div class="bar" title="heute ${got} kcal"><i style="width:${pct}%"></i><u style="left:${r[0]/r[1]*100}%"></u></div>heute ${got} kcal</div>`;
+}
+function renderNeed(){
+ $('need').innerHTML=['s','k'].map(c=>{const w=lastOf(c,'weight'),r=need(c,w);
+  if(!r)return `<p class="note"><b>${CATS[c].name}:</b> noch kein Gewicht eingetragen.</p>`;
+  return `<p class="note" style="margin:0"><b>${CATS[c].name}</b> (${kg(w.v)}, ${ageTxt(c)}${S.n[c]?', kastriert':''}): ${r[0]}–${r[1]} kcal am Tag ≈ ${gW(r[0])}–${gW(r[1])} g Nassfutter oder ${Math.round(r[0]/S.kd*100)}–${Math.round(r[1]/S.kd*100)} g Trockenfutter. Bei gemischter Fütterung zählt die Summe der Kalorien.</p>`}).join('')+
+ '<p class="note" style="margin:0">Faustformel für Katzen: Ruhebedarf 70 × kg<sup>0,75</sup> kcal, mal Faktor für Alter und Kastration. Das ist eine Schätzung: Entscheidend ist, dass beide stetig zunehmen und schlank bleiben. Wenn das Gewicht stagniert oder sie dicker werden, Menge anpassen.</p>';
+}
+function fillSettings(){$('kw').value=S.kw;$('kd').value=S.kd;$('ns').checked=!!S.n.s;$('nk').checked=!!S.n.k}
+$('ssave').addEventListener('click',async()=>{
+ const num=id=>parseFloat(String($(id).value).replace(',','.'));
+ const kw=num('kw'),kd=num('kd');
+ if(!(kw>20&&kw<300)||!(kd>150&&kd<600)){$('need').insertAdjacentHTML('afterbegin','<p class="late">Bitte realistische Werte eingeben: Nassfutter ca. 60–150, Trockenfutter ca. 300–450 kcal/100 g.</p>');return}
+ S={kw,kd,n:{s:$('ns').checked,k:$('nk').checked}};
+ try{try{localStorage.setItem(LK+'-s',JSON.stringify(S))}catch{}$('status').textContent='Einstellungen gespeichert ✓'}catch{$('status').textContent='Einstellungen konnten nicht gespeichert werden.'}
+ render();
+});
+
+/* reminders */
+let rems=[];
+const REP={0:'einmalig',0.5:'alle 12 Std.',1:'täglich',2:'alle 2 Tage',7:'wöchentlich',14:'alle 2 Wochen',30:'monatlich',90:'alle 3 Monate',365:'jährlich'};
+function nextDue(due,rep){const d=new Date(due);
+ if(rep>=30){d.setMonth(d.getMonth()+(rep===365?12:rep/30))}else d.setTime(d.getTime()+rep*864e5);return d.getTime()}
+function whenTxt(ts){const k=dayKey(ts),t=dayKey(Date.now()),tm=dayKey(Date.now()+864e5);
+ const d=k===t?'Heute':k===tm?'Morgen':new Date(ts).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});return d+', '+hm(ts)}
+function gcal(r){
+ const f=d=>{d=new Date(d);return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'};
+ const rule={0.5:'FREQ=HOURLY;INTERVAL=12',1:'FREQ=DAILY',2:'FREQ=DAILY;INTERVAL=2',7:'FREQ=WEEKLY',14:'FREQ=WEEKLY;INTERVAL=2',30:'FREQ=MONTHLY',90:'FREQ=MONTHLY;INTERVAL=3',365:'FREQ=YEARLY'}[r.rep];
+ let u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(CATS[r.cat].name+': '+r.title)+'&dates='+f(r.due)+'/'+f(r.due+15*6e4)+'&ctz=Europe/Berlin&details='+encodeURIComponent(r.note||'Erinnerung aus der Katzen-App');
+ if(rule)u+='&recur='+encodeURIComponent('RRULE:'+rule+(r.until?';UNTIL='+dayKey(r.until).replace(/-/g,'')+'T235959':''));
+ return u;
+}
+function renderRems(){
+ const now=Date.now();
+ const due=rems.filter(r=>r.due<=new Date().setHours(23,59,59,999));
+ $('due').innerHTML=due.length?`<div class="due"><b>${due.length===1?'Heute fällig':due.length+' Erinnerungen fällig'}</b>${due.map(r=>`${esc(CATS[r.cat].name)}: ${esc(r.title)} · ${r.due<now?'<span class="late">'+whenTxt(r.due)+'</span>':whenTxt(r.due)}`).join('<br>')}<br><a href="#termine" style="color:inherit;font-weight:800">Abhaken →</a></div>`:'';
+ $('rlist').innerHTML=rems.length?rems.map(r=>`<div class="rem ${r.cat}"><span class="dot" style="margin-top:7px"></span><div class="what">${esc(r.title)}<small>${CATS[r.cat].name} · <span class="${r.due<now?'late':''}">${whenTxt(r.due)}</span> · ${REP[r.rep]||''}${r.until?' bis '+new Date(r.until).toLocaleDateString('de-DE'):''}${r.note?' · '+esc(r.note):''}</small></div>
+ <div class="acts"><button data-done="${esc(r.id)}">Erledigt</button><button class="sec" data-ics="${esc(r.id)}">In Kalender</button><a href="${esc(gcal(r))}" target="_blank" rel="noopener">Google Kalender</a><button class="sec" data-rdel="${esc(r.id)}">Löschen</button></div></div>`).join(''):'<p class="empty">Noch keine Erinnerungen. Leg oben z. B. „Tablette geben“ für Knuckles an.</p>';
+}
+const rform=$('radd');
+$('rwhen').value=localInput(new Date(Date.now()+36e5));
+$('rrep').addEventListener('change',()=>$('w-runtil').classList.toggle('hid',$('rrep').value==='0'));$('w-runtil').classList.add('hid');
+rform.addEventListener('submit',async e=>{
+ e.preventDefault();const title=$('rtitle').value.trim().slice(0,120);if(!title){$('rtitle').focus();return}
+ const due=new Date($('rwhen').value||Date.now()).getTime(),rep=+$('rrep').value;
+ const until=rep&&$('runtil').value?new Date($('runtil').value+'T23:59:59').getTime():0;
+ const cat=rform.rcat.value;$('rsave').disabled=true;
+ try{for(const c of cat==='b'?['s','k']:[cat])await saveRem({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:c,title,due,rep,until,note:$('rnote').value.trim().slice(0,300)});
+  $('rtitle').value='';$('rnote').value='';$('status').textContent='Erinnerung angelegt ✓'}
+ catch{$('status').textContent='Konnte Erinnerung nicht speichern.'}
+ $('rsave').disabled=false;
+});
+document.addEventListener('click',async e=>{
+ const d=e.target.closest('[data-done]'),x=e.target.closest('[data-rdel]');
+ if(d){const r=rems.find(q=>q.id===d.dataset.done);if(!r)return;d.disabled=true;
+  try{await saveEntry({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),cat:r.cat,t:'vet',k:r.title,ts:Date.now(),note:r.note||''});
+   let nx=r.rep?nextDue(r.due,r.rep):0;while(nx&&nx<Date.now()-864e5&&r.rep)nx=nextDue(nx,r.rep);
+   if(!nx||(r.until&&nx>r.until))await delRem(r.id);else await saveRem({...r,due:nx});
+   $('status').textContent='Erledigt ✓ – steht jetzt auch im Gesundheits-Verlauf.'}catch{$('status').textContent='Konnte nicht speichern.';d.disabled=false}}
+ if(x){if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Wirklich löschen?';setTimeout(()=>{x.dataset.sure='';x.textContent='Löschen'},3000);return}
+  try{await delRem(x.dataset.rdel)}catch{$('status').textContent='Löschen fehlgeschlagen.'}}
+});
+function sortR(){rems.sort((a,b)=>a.due-b.due)}
+async function saveRem(r){if(db)return db.collection('rem').doc(r.id).set(r);rems=rems.filter(q=>q.id!==r.id);rems.push(r);sortR();try{localStorage.setItem(LK+'-r',JSON.stringify(rems))}catch{}renderRems()}
+async function delRem(id){if(db)return db.collection('rem').doc(id).delete();rems=rems.filter(q=>q.id!==id);try{localStorage.setItem(LK+'-r',JSON.stringify(rems))}catch{}renderRems()}
+function cleanR(d){const x=d.data()||{};return{id:d.id,cat:x.cat==='k'?'k':'s',title:String(x.title||''),due:+x.due||0,rep:REP[x.rep]!==undefined?+x.rep:0,until:+x.until||0,note:String(x.note||'')}}
+setInterval(renderRems,60000);
+
+/* form */
+const form=$('add');
+function syncForm(){
+ const t=form.t.value;$('kind').innerHTML=KINDS[t].map(k=>`<option>${k}</option>`).join('');
+ $('w-kind').classList.toggle('hid',t==='weight');
+ $('w-val').classList.toggle('hid',!UNITS[t]);$('val-l').textContent=UNITS[t]||'';
+ $('val').placeholder=t==='weight'?'z. B. 3,25':'z. B. 85';
+ $('bothnote').classList.toggle('hid',form.cat.value!=='b');
+ form.querySelector('[for=c-b]').classList.toggle('hid',t==='weight');
+ if(t==='weight'&&form.cat.value==='b')$('c-s').checked=true;
+}
+form.addEventListener('change',e=>{if(e.target.name==='t'||e.target.name==='cat')syncForm()});
+$('when').value=localInput(new Date());
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const t=form.t.value,cat=form.cat.value,v=parseFloat(String($('val').value).replace(',','.'));
+ if(t==='weight'&&!(v>0&&v<15)){$('val').focus();$('status').textContent='Bitte ein Gewicht in kg eingeben, z. B. 3,2.';return}
+ const ts=new Date($('when').value||Date.now()).getTime();
+ const base={t,k:t==='weight'?'Gewicht':$('kind').value,ts,note:$('note').value.trim().slice(0,300)};
+ if(UNITS[t]&&v>0)base.v=v;
+ $('save').disabled=true;
+ try{for(const c of cat==='b'?['s','k']:[cat])await saveEntry({...base,cat:c,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
+  $('val').value='';$('note').value='';$('when').value=localInput(new Date());$('status').textContent='Gespeichert ✓';
+ }catch(err){$('status').textContent=err&&err.code==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen.':'Konnte nicht speichern, bitte nochmal versuchen.'}
+ $('save').disabled=false;
+});
+document.addEventListener('click',async e=>{
+ const id=e.target.closest('[data-del]')?.dataset.del;if(!id)return;
+ const b=e.target.closest('button');
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},3000);return}
+ try{await delEntry(id)}catch{$('status').textContent='Löschen fehlgeschlagen.'}
+});
+
+/* storage: shared db, fallback to this device */
+const LK='katzen-log-v1';
+function loadLocal(){try{entries=JSON.parse(localStorage.getItem(LK)||'[]');rems=JSON.parse(localStorage.getItem(LK+'-r')||'[]');const st=JSON.parse(localStorage.getItem(LK+'-s')||'null');if(st)S=st}catch{entries=[]}sortE();sortR();fillSettings();render();renderRems()}
+function storeLocal(){try{localStorage.setItem(LK,JSON.stringify(entries))}catch{}}
+function sortE(){entries.sort((a,b)=>b.ts-a.ts)}
+async function saveEntry(e){if(db)return db.collection('log').doc(e.id).set(e);entries.push(e);sortE();storeLocal();render()}
+async function delEntry(id){if(db)return db.collection('log').doc(id).delete();entries=entries.filter(e=>e.id!==id);storeLocal();render()}
+function clean(d){const x=d.data()||{};return{id:d.id,cat:x.cat==='k'?'k':'s',t:KINDS[x.t]?x.t:'sym',k:String(x.k||''),ts:+x.ts||0,v:Number.isFinite(+x.v)?+x.v:undefined,note:String(x.note||'')}}
+
+/* tabs */
+const tabs=['heute','gewicht','gesundheit','termine','wissen'];
+function route(){const h=location.hash.slice(1),t=tabs.includes(h)?h:'heute';
+ tabs.forEach(n=>$('p-'+n).classList.toggle('on',n===t));
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));
+ if(t==='gewicht')requestAnimationFrame(drawChart)}
+addEventListener('hashchange',route);route();syncForm();fillSettings();render();renderRems();
+
+loadLocal();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+$('status').textContent='';
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+
+/* calendar file */
+function ics(r){
+ const f=d=>{d=new Date(d);return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'};
+ const tx=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const rule={0.5:'FREQ=HOURLY;INTERVAL=12',1:'FREQ=DAILY',2:'FREQ=DAILY;INTERVAL=2',7:'FREQ=WEEKLY',14:'FREQ=WEEKLY;INTERVAL=2',30:'FREQ=MONTHLY',90:'FREQ=MONTHLY;INTERVAL=3',365:'FREQ=YEARLY'}[r.rep];
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Katzen-App//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+r.id+'@katzen-app','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+  'DTSTART:'+f(r.due),'DTEND:'+f(r.due+15*6e4),'SUMMARY:'+tx(CATS[r.cat].name+': '+r.title),r.note?'DESCRIPTION:'+tx(r.note):'',
+  rule?'RRULE:'+rule+(r.until?';UNTIL='+f(r.until):''):'','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(CATS[r.cat].name+': '+r.title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+}
+function fileOut(name,text,type){
+ const file=new File([text],name,{type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)&&type==='application/json')return navigator.share({files:[file]}).catch(()=>{});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const r=rems.find(q=>q.id===b.dataset.ics);if(r)fileOut('erinnerung-'+CATS[r.cat].name.toLowerCase()+'.ics',ics(r),'text/calendar')});
+
+/* backup */
+$('bexp').addEventListener('click',()=>{fileOut('katzen-sicherung-'+dayKey(Date.now())+'.json',JSON.stringify({app:'katzen',v:1,saved:Date.now(),entries,rems,settings:S},null,1),'application/json');try{localStorage.setItem(LK+'-b',Date.now())}catch{}showB()});
+$('bimpb').addEventListener('click',()=>$('bimp').click());
+$('bimp').addEventListener('change',async()=>{
+ const f=$('bimp').files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.app!=='katzen'||!Array.isArray(d.entries))throw 0;
+  const ids=new Set(entries.map(e=>e.id)),rids=new Set(rems.map(r=>r.id));let n=0;
+  for(const x of d.entries){const e=clean({id:String(x.id),data:()=>x});if(!ids.has(e.id)){entries.push(e);n++}}
+  for(const x of d.rems||[]){const r=cleanR({id:String(x.id),data:()=>x});if(!rids.has(r.id))rems.push(r)}
+  if(d.settings&&+d.settings.kw)S={kw:+d.settings.kw,kd:+d.settings.kd||380,n:{s:!!d.settings.n?.s,k:!!d.settings.n?.k}};
+  sortE();sortR();storeLocal();try{localStorage.setItem(LK+'-r',JSON.stringify(rems));localStorage.setItem(LK+'-s',JSON.stringify(S))}catch{}
+  fillSettings();render();renderRems();$('binfo').textContent=n+' Einträge geladen ✓';
+ }catch{$('binfo').textContent='Diese Datei ist keine Sicherung aus der Katzen-App.'}
+ $('bimp').value='';
+});
+function showB(){let t=0;try{t=+localStorage.getItem(LK+'-b')||0}catch{}$('binfo').textContent=t?'Letzte Sicherung: '+new Date(t).toLocaleDateString('de-DE'):'Noch keine Sicherung gemacht.'}
+showB();
+}
+</script>
+</body>
+</html>

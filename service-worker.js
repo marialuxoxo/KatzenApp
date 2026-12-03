@@ -1,9 +1,9 @@
-const CACHE_NAME = 'katzen-v1';
+const CACHE_NAME = 'katzen-v2';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './fonts/nunito-400.woff2', './fonts/nunito-600.woff2', './fonts/nunito-800.woff2', './fonts/nunito-900.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png', './icons/favicon-64.png'
+  './icons/apple-touch-icon.png', './icons/favicon-64.png', './js/html5-qrcode.min.js'
 ];
 
 self.addEventListener('install', (event) => {

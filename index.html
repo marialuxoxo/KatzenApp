@@ -87,6 +87,18 @@ ul.log li{display:grid;grid-template-columns:52px 10px minmax(0,1fr) auto;gap:10
 .know p,.know li{max-width:68ch}.know ul{padding-left:20px}
 .note{font-size:13px;color:var(--mut)}
 .status{font-size:13px;color:var(--mut);margin:4px 0 0}
+.prods{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prods button{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:8px 12px;min-height:40px;border-radius:999px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prods button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prods .scan{display:inline-flex;gap:6px;align-items:center;background:var(--ink);color:var(--bg)}
+.prods .scan svg{width:18px;height:18px}
+dialog{border:0;border-radius:22px;padding:16px;width:min(440px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,18,24,.55)}
+#reader{width:100%;min-height:240px;border-radius:14px;overflow:hidden;background:#000}
+#reader video{width:100%!important;border-radius:14px}
+.pimg{float:right;width:64px;height:64px;object-fit:contain;border-radius:10px;margin-left:10px;background:#fff}
+.dbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.dbtn button{flex:1 1 120px}
+.sec{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 .goal{clear:both;margin-top:10px;font-size:13px}.goal b{font-size:14px}
 .bar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden;position:relative}
 .bar i{display:block;height:100%;background:var(--c);border-radius:4px}
@@ -130,6 +142,7 @@ ul.log li{display:grid;grid-template-columns:52px 10px minmax(0,1fr) auto;gap:10
   <input type="radio" name="t" id="t-weight" value="weight"><label for="t-weight">Gewicht</label>
   <input type="radio" name="t" id="t-vet" value="vet"><label for="t-vet">Tierarzt &amp; Co.</label>
  </div>
+ <div class="prods" id="w-prod"></div>
  <div class="row">
   <label class="f" id="w-kind">Was<select id="kind"></select></label>
   <label class="f" id="w-val"><span id="val-l">Menge (g)</span><input type="text" id="val" inputmode="decimal" autocomplete="off"></label>
@@ -160,6 +173,9 @@ ul.log li{display:grid;grid-template-columns:52px 10px minmax(0,1fr) auto;gap:10
  <label class="chk"><input type="checkbox" id="nk"> Knuckles ist kastriert</label>
  <button type="button" id="ssave">Speichern</button>
  <div id="need"></div>
+ <h3 style="margin:6px 0 0">Meine Futtersorten</h3>
+ <p class="note" style="margin:0">Tippe auf eine Sorte, um sie zu bearbeiten. Hat eine Sorte eigene kcal-Werte, rechnet die App damit statt mit den Standardwerten oben.</p>
+ <div class="prods" id="plist"></div>
 </div>
 <div id="wlist"></div>
 </section>
@@ -242,6 +258,26 @@ ul.log li{display:grid;grid-template-columns:52px 10px minmax(0,1fr) auto;gap:10
 </details>
 </div>
 
+<dialog id="scanDlg" aria-label="Futter scannen">
+ <h3 style="margin-top:0">Strichcode oder QR-Code scannen</h3>
+ <div id="reader"></div>
+ <p class="note" id="scanMsg">Halte die Kamera auf den Strichcode der Packung.</p>
+ <div class="dbtn"><button type="button" class="sec" id="scanX">Abbrechen</button></div>
+</dialog>
+<dialog id="prodDlg" aria-label="Futtersorte">
+ <form method="dialog" id="pform" style="display:grid;gap:12px">
+  <h3 style="margin:0" id="ptitle">Futtersorte</h3>
+  <p class="note" style="margin:0" id="pmsg"></p>
+  <label class="f">Name<input type="text" id="pname" maxlength="120" placeholder="z. B. Leonardo Kitten Geflügel"></label>
+  <div class="row">
+   <label class="f">Art<select id="pkind"><option>Nassfutter</option><option>Trockenfutter</option><option>Snack</option></select></label>
+   <label class="f">Portion (g, optional)<input type="text" id="pport" inputmode="decimal" placeholder="z. B. 85"></label>
+  </div>
+  <label class="f">kcal pro 100 g (steht auf der Packung, optional)<input type="text" id="pkc" inputmode="decimal" placeholder="leer = Standardwert"></label>
+  <p class="note" style="margin:0" id="pean"></p>
+  <div class="dbtn"><button type="button" class="sec" id="pX">Abbrechen</button><button type="button" class="sec hid" id="pDel">Löschen</button><button type="submit" id="pOk">Speichern</button></div>
+ </form>
+</dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="catS" viewBox="0 0 80 80"><ellipse cx="40" cy="74" rx="22" ry="4" fill="currentColor" opacity=".15"/><path d="M58 70c10-2 14-10 10-18" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 72c-4-20 2-34 18-34s22 14 18 34z" fill="currentColor"/><path d="M24 30 22 8l13 12h10l13-12-2 22c2 14-6 20-16 20s-18-6-16-20z" fill="currentColor"/><path d="M27 18l2 7 4-3z M53 18l-2 7-4-3z" fill="#fff" opacity=".35"/><ellipse cx="33" cy="31" rx="3" ry="3.6" fill="#f6c453"/><ellipse cx="47" cy="31" rx="3" ry="3.6" fill="#f6c453"/><ellipse cx="33" cy="31" rx="1.2" ry="3" fill="#222"/><ellipse cx="47" cy="31" rx="1.2" ry="3" fill="#222"/><path d="M38 37h4l-2 2.4z" fill="#f2a0a0"/><path d="M28 52c6 4 18 4 24 0" stroke="#fff" stroke-width="2" opacity=".3" fill="none"/></symbol>
 </svg>
@@ -357,7 +393,7 @@ function need(c,w){
  if(n)f=m<12?[1.4,1.7]:[1,1.2];
  return[Math.round(rer*f[0]/10)*10,Math.round(rer*f[1]/10)*10];
 }
-function kcalOf(list){return list.reduce((a,e)=>a+(+e.v||0)*(e.k==='Trockenfutter'?S.kd:e.k==='Nassfutter'?S.kw:0)/100,0)}
+function kcalOf(list){return list.reduce((a,e)=>a+(+e.v||0)*(e.kc>0?e.kc:e.k==='Trockenfutter'?S.kd:e.k==='Nassfutter'?S.kw:0)/100,0)}
 const gW=k=>Math.round(k/S.kw*100/5)*5;
 function goalHtml(c,w,food){
  const r=need(c,w);if(!r)return'<div class="goal">Futterempfehlung: erst Gewicht eintragen</div>';
@@ -431,9 +467,10 @@ function cleanR(d){const x=d.data()||{};return{id:d.id,cat:x.cat==='k'?'k':'s',t
 setInterval(renderRems,60000);
 
 /* form */
-const form=$('add');
+const form=$('add');let lastT='';
 function syncForm(){
- const t=form.t.value;$('kind').innerHTML=KINDS[t].map(k=>`<option>${k}</option>`).join('');
+ const t=form.t.value;if(t!==lastT){$('kind').innerHTML=KINDS[t].map(k=>`<option>${k}</option>`).join('');lastT=t;if(t!=='food')pick(null)}
+ $('w-prod').classList.toggle('hid',t!=='food');
  $('w-kind').classList.toggle('hid',t==='weight');
  $('w-val').classList.toggle('hid',!UNITS[t]);$('val-l').textContent=UNITS[t]||'';
  $('val').placeholder=t==='weight'?'z. B. 3,25':'z. B. 85';
@@ -450,9 +487,10 @@ form.addEventListener('submit',async e=>{
  const ts=new Date($('when').value||Date.now()).getTime();
  const base={t,k:t==='weight'?'Gewicht':$('kind').value,ts,note:$('note').value.trim().slice(0,300)};
  if(UNITS[t]&&v>0)base.v=v;
+ if(t==='food'&&cur&&PRODS[cur]){const P=PRODS[cur];base.pid=cur;if(P.kc>0)base.kc=P.kc;if(!base.note)base.note=P.name;if(v>0&&!(P.port>0)){P.port=v;storeP()}}
  $('save').disabled=true;
  try{for(const c of cat==='b'?['s','k']:[cat])await saveEntry({...base,cat:c,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
-  $('val').value='';$('note').value='';$('when').value=localInput(new Date());$('status').textContent='Gespeichert ✓';
+  $('val').value='';$('note').value='';$('when').value=localInput(new Date());$('status').textContent='Gespeichert ✓';pick(null);
  }catch(err){$('status').textContent=err&&err.code==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen.':'Konnte nicht speichern, bitte nochmal versuchen.'}
  $('save').disabled=false;
 });
@@ -470,7 +508,7 @@ function storeLocal(){try{localStorage.setItem(LK,JSON.stringify(entries))}catch
 function sortE(){entries.sort((a,b)=>b.ts-a.ts)}
 async function saveEntry(e){if(db)return db.collection('log').doc(e.id).set(e);entries.push(e);sortE();storeLocal();render()}
 async function delEntry(id){if(db)return db.collection('log').doc(id).delete();entries=entries.filter(e=>e.id!==id);storeLocal();render()}
-function clean(d){const x=d.data()||{};return{id:d.id,cat:x.cat==='k'?'k':'s',t:KINDS[x.t]?x.t:'sym',k:String(x.k||''),ts:+x.ts||0,v:Number.isFinite(+x.v)?+x.v:undefined,note:String(x.note||'')}}
+function clean(d){const x=d.data()||{};return{id:d.id,cat:x.cat==='k'?'k':'s',t:KINDS[x.t]?x.t:'sym',k:String(x.k||''),ts:+x.ts||0,v:Number.isFinite(+x.v)?+x.v:undefined,note:String(x.note||''),kc:+x.kc>0?+x.kc:undefined,pid:x.pid?String(x.pid):undefined}}
 
 /* tabs */
 const tabs=['heute','gewicht','gesundheit','termine','wissen'];
@@ -502,7 +540,7 @@ function fileOut(name,text,type){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const r=rems.find(q=>q.id===b.dataset.ics);if(r)fileOut('erinnerung-'+CATS[r.cat].name.toLowerCase()+'.ics',ics(r),'text/calendar')});
 
 /* backup */
-$('bexp').addEventListener('click',()=>{fileOut('katzen-sicherung-'+dayKey(Date.now())+'.json',JSON.stringify({app:'katzen',v:1,saved:Date.now(),entries,rems,settings:S},null,1),'application/json');try{localStorage.setItem(LK+'-b',Date.now())}catch{}showB()});
+$('bexp').addEventListener('click',()=>{fileOut('katzen-sicherung-'+dayKey(Date.now())+'.json',JSON.stringify({app:'katzen',v:1,saved:Date.now(),entries,rems,settings:S,prods:PRODS},null,1),'application/json');try{localStorage.setItem(LK+'-b',Date.now())}catch{}showB()});
 $('bimpb').addEventListener('click',()=>$('bimp').click());
 $('bimp').addEventListener('change',async()=>{
  const f=$('bimp').files[0];if(!f)return;
@@ -510,6 +548,7 @@ $('bimp').addEventListener('change',async()=>{
   const ids=new Set(entries.map(e=>e.id)),rids=new Set(rems.map(r=>r.id));let n=0;
   for(const x of d.entries){const e=clean({id:String(x.id),data:()=>x});if(!ids.has(e.id)){entries.push(e);n++}}
   for(const x of d.rems||[]){const r=cleanR({id:String(x.id),data:()=>x});if(!rids.has(r.id))rems.push(r)}
+  if(d.prods&&typeof d.prods==='object')for(const[k,x]of Object.entries(d.prods))if(!PRODS[k]&&x&&x.name)PRODS[k]=cleanP(x);storeP();
   if(d.settings&&+d.settings.kw)S={kw:+d.settings.kw,kd:+d.settings.kd||380,n:{s:!!d.settings.n?.s,k:!!d.settings.n?.k}};
   sortE();sortR();storeLocal();try{localStorage.setItem(LK+'-r',JSON.stringify(rems));localStorage.setItem(LK+'-s',JSON.stringify(S))}catch{}
   fillSettings();render();renderRems();$('binfo').textContent=n+' Einträge geladen ✓';
@@ -518,6 +557,92 @@ $('bimp').addEventListener('change',async()=>{
 });
 function showB(){let t=0;try{t=+localStorage.getItem(LK+'-b')||0}catch{}$('binfo').textContent=t?'Letzte Sicherung: '+new Date(t).toLocaleDateString('de-DE'):'Noch keine Sicherung gemacht.'}
 showB();
+
+/* food sorts + scanner */
+let PRODS={},cur=null,scanner=null;
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return n>0?n:0};
+function cleanP(x){return{name:String(x.name||'').slice(0,120),kind:['Nassfutter','Trockenfutter','Snack'].includes(x.kind)?x.kind:'Nassfutter',kc:num(x.kc),port:num(x.port),ean:String(x.ean||'').replace(/[^0-9A-Za-z]/g,'').slice(0,40),used:+x.used||0}}
+try{const o=JSON.parse(localStorage.getItem(LK+'-p')||'{}');for(const k in o)PRODS[k]=cleanP(o[k])}catch{}
+function storeP(){try{localStorage.setItem(LK+'-p',JSON.stringify(PRODS))}catch{}renderProds()}
+const SCAN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>';
+function renderProds(){
+ const ks=Object.keys(PRODS).sort((a,b)=>(PRODS[b].used||0)-(PRODS[a].used||0));
+ $('w-prod').innerHTML=`<button type="button" class="scan" id="scanB">${SCAN_ICON}Futter scannen</button>`+ks.slice(0,8).map(k=>`<button type="button" data-pick="${esc(k)}" class="${k===cur?'on':''}">${esc(PRODS[k].name)}</button>`).join('')+`<button type="button" data-pnew="1">+ Sorte</button>`;
+ $('plist').innerHTML=ks.length?ks.map(k=>`<button type="button" data-pedit="${esc(k)}">${esc(PRODS[k].name)}${PRODS[k].kc?' · '+PRODS[k].kc+' kcal':''}</button>`).join(''):'<span class="note">Noch keine Sorten. Scanne eine Packung im Tab „Heute“.</span>';
+}
+function pick(k){
+ cur=k&&PRODS[k]?k:null;
+ if(cur){const P=PRODS[cur];$('kind').value=['Nassfutter','Trockenfutter','Snack'].includes(P.kind)?P.kind:'Nassfutter';if(P.port)$('val').value=String(P.port).replace('.',',');P.used=Date.now();storeP();$('status').textContent=P.name+' ausgewählt'+(P.port?' · '+P.port+' g':'');}
+ else renderProds();
+}
+let editKey=null;
+function openProd(key,pre,msg){
+ editKey=key;const P=pre||PRODS[key]||{};
+ $('ptitle').textContent=PRODS[key]?'Sorte bearbeiten':'Neue Futtersorte';
+ $('pmsg').textContent=msg||'';$('pname').value=P.name||'';$('pkind').value=P.kind||'Nassfutter';
+ $('pport').value=P.port?String(P.port).replace('.',','):'';$('pkc').value=P.kc?String(P.kc).replace('.',','):'';
+ $('pean').textContent=P.ean?'Code: '+P.ean:'';$('pDel').classList.toggle('hid',!PRODS[key]);
+ const old=$('pform').querySelector('.pimg');if(old)old.remove();
+ if(P.img&&/^https:\/\/images\.openpetfoodfacts\.org\//.test(P.img)){const i=new Image();i.className='pimg';i.alt='';i.src=P.img;$('pform').prepend(i)}
+ $('prodDlg').showModal();if(!P.name)$('pname').focus();
+}
+$('pform').addEventListener('submit',e=>{
+ const name=$('pname').value.trim();if(!name){e.preventDefault();$('pname').focus();return}
+ const key=editKey||('m'+Date.now().toString(36));const ean=PRODS[key]?.ean||($('pean').textContent.replace('Code: ',''));
+ PRODS[key]=cleanP({name,kind:$('pkind').value,kc:$('pkc').value,port:$('pport').value,ean,used:Date.now()});storeP();
+ if(lastT==='food')pick(key);
+});
+$('pX').addEventListener('click',()=>$('prodDlg').close());
+$('pDel').addEventListener('click',()=>{if($('pDel').dataset.sure!=='1'){$('pDel').dataset.sure='1';$('pDel').textContent='Wirklich?';return}
+ $('pDel').dataset.sure='';$('pDel').textContent='Löschen';delete PRODS[editKey];if(cur===editKey)cur=null;storeP();$('prodDlg').close()});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-pick]'),b=e.target.closest('[data-pedit]'),c=e.target.closest('[data-pnew]'),sc=e.target.closest('#scanB');
+ if(a)pick(a.dataset.pick===cur?null:a.dataset.pick);
+ if(b)openProd(b.dataset.pedit);
+ if(c)openProd(null);
+ if(sc)startScan();
+});
+function loadLib(){return window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/html5-qrcode.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function stopScan(){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch{}try{scanner&&scanner.clear()}catch{}scanner=null}
+async function startScan(){
+ $('scanMsg').textContent='Kamera wird gestartet …';$('scanDlg').showModal();
+ try{await loadLib();
+  const F=Html5QrcodeSupportedFormats;
+  scanner=new Html5Qrcode('reader',{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.QR_CODE,F.CODE_128],experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.min(300,w*0.85)|0,height:Math.min(160,h*0.5)|0})},async code=>{await stopScan();$('scanDlg').close();found(code)},()=>{});
+  $('scanMsg').textContent='Halte die Kamera auf den Strichcode der Packung.';
+ }catch(err){$('scanMsg').textContent='Die Kamera konnte nicht gestartet werden. Bitte erlaube der App den Kamerazugriff (iPhone: Einstellungen → Safari → Kamera) und versuch es nochmal.';}
+}
+$('scanX').addEventListener('click',async()=>{await stopScan();$('scanDlg').close()});
+$('scanDlg').addEventListener('cancel',()=>stopScan());
+function keyOf(code){const d=String(code).trim();if(/^\d{8,14}$/.test(d))return d.replace(/^0+(?=\d{8})/,'');let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))|0;return 'q'+(h>>>0).toString(36)}
+async function found(code){
+ const key=keyOf(code);
+ if(PRODS[key]){if(lastT!=='food'){$('t-food').checked=true;syncForm()}pick(key);return}
+ const isEan=/^\d{8,14}$/.test(String(code).trim());
+ if(!isEan){openProd(key,{ean:key},'Diesen QR-Code kennt die App noch nicht. Trag die Sorte einmal ein, beim nächsten Scan wird sie sofort erkannt.');return}
+ $('status').textContent='Suche Futter …';
+ let pre={ean:key},msg='Diese Packung ist noch nicht in der Futter-Datenbank. Trag sie einmal ein, beim nächsten Scan erkennt die App sie sofort.';
+ try{
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch('https://world.openpetfoodfacts.org/api/v2/product/'+encodeURIComponent(key)+'.json?fields=product_name,product_name_de,brands,quantity,nutriments,categories_tags,image_front_small_url',{signal:ctl.signal});clearTimeout(tm);
+  const j=await r.json();
+  if(j&&j.status===1&&j.product){const p=j.product,n=p.nutriments||{};
+   const brand=String(p.brands||'').split(',')[0].trim(),nm=String(p.product_name_de||p.product_name||'').trim();
+   pre.name=(nm.toLowerCase().includes(brand.toLowerCase())?nm:(brand+' '+nm)).trim().slice(0,120);
+   const q=String(p.quantity||'').match(/(\d+(?:[.,]\d+)?)\s*g\b/i);const qg=q?num(q[1]):0;if(qg&&qg<=500&&!/[x×]/i.test(p.quantity))pre.port=qg;
+   const cats=(p.categories_tags||[]).join(' ');
+   pre.kind=/snack|treat|leckerli/i.test(cats+' '+nm)?'Snack':/dry|trocken|kibble/i.test(cats+' '+nm)||/kg/i.test(p.quantity||'')?'Trockenfutter':'Nassfutter';
+   const kc=+n['energy-kcal_100g']||(+n.energy_100g?n.energy_100g/4.184:0);if(kc>20&&kc<700)pre.kc=Math.round(kc);
+   if(/^https:\/\//.test(p.image_front_small_url||''))pre.img=p.image_front_small_url;
+   msg='Gefunden! Bitte kurz prüfen'+(pre.kc?'':' und, wenn du magst, die kcal pro 100 g von der Packung ergänzen')+'. Danach erkennt die App die Sorte sofort.';
+  }
+ }catch{msg='Keine Internetverbindung oder Datenbank nicht erreichbar. Trag die Sorte einmal ein, beim nächsten Scan erkennt die App sie sofort.'}
+ $('status').textContent='';
+ if(lastT!=='food'){$('t-food').checked=true;syncForm()}
+ openProd(key,pre,msg);
+}
+renderProds();
 }
 </script>
 </body>
